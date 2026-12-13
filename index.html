@@ -163,7 +163,6 @@ select.fsel { font: inherit; padding: 3px 4px; border: 1px solid var(--line); bo
     <button id="btn-new" title="Leeres Rack mit einer Reihe">Neu</button>
     <button id="btn-undo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
     <button id="btn-share" title="Link mit dieser Konfiguration kopieren">Link kopieren</button>
-    <button id="btn-save" title="Konfiguration als Datei speichern">Speichern</button>
     <label class="btn" title="Konfiguration aus Datei laden">Öffnen<input id="file-open" type="file" accept=".json,application/json" hidden></label>
   </nav>
 </header>
@@ -197,7 +196,7 @@ select.fsel { font: inherit; padding: 3px 4px; border: 1px solid var(--line); bo
   </section>
 
   <aside class="side">
-    <label class="printer">Drucker <select id="sel-printer" aria-label="Drucker für Druckvolumen und Export"></select></label>
+    <label class="printer">Drucker <select id="sel-printer" aria-label="Drucker für Druckvolumen"></select></label>
     <div id="printer-info" class="note"></div>
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="bom" class="on">Teileliste</button>
@@ -208,8 +207,7 @@ select.fsel { font: inherit; padding: 3px 4px; border: 1px solid var(--line); bo
     <div id="tab-colors" class="tab"></div>
     <div id="tab-plates" class="tab"></div>
     <div class="export">
-      <button id="btn-3mf" class="primary">Bambu-Studio-3MF herunterladen</button>
-      <button id="btn-csv">Teileliste als CSV</button>
+      <button id="btn-export" class="primary">Konfiguration exportieren</button>
       <div id="export-status" class="status" aria-live="polite"></div>
     </div>
   </aside>
@@ -1425,25 +1423,11 @@ void main() {
   }
 
   // ------------------------------------------------------------------ Export
-  async function export3mf() {
-    const btn = $("#btn-3mf"), st = $("#export-status");
-    btn.disabled = true; st.className = "status"; st.textContent = "Erzeuge 3MF …";
-    try {
-      const pack = C.packPlates(A.inst, { byColor: state.byColor, printer: state.printer });
-      if (pack.tooBig.length) throw new Error(`zu groß für den ${pack.printer.name}: ${[...new Set(pack.tooBig.map(t => PARTS[t.pid].name))].join(", ")}`);
-      if (!pack.plates.length) throw new Error("Keine Teile.");
-      pack.plates.forEach((pl, i) => { pl.name = `Platte ${String(i + 1).padStart(2, "0")}${pl.fil != null ? " · " + filName(pl.fil) : ""} – ${plateName(pl)}`; });
-      const blob = await C.build3mf(pack, {
-        title: "HeBeRack", count: A.counts, filaments: state.filaments,
-        onProgress: (k, n) => { st.textContent = `Erzeuge 3MF … Platte ${k}/${n}`; }
-      });
-      download(blob, `HeBeRack_${pack.printer.name.replace(/^Bambu Lab /, "").replace(/\s+/g, "")}_${A.he}HE_${pack.plates.length}Platten.3mf`);
-      st.className = "status ok";
-      st.textContent = `Fertig: ${pack.plates.length} Platten, ${(blob.size / 1e6).toFixed(1)} MB. In Bambu Studio öffnen – ${pack.printer.name}, ${pack.printer.process} und ${state.filaments.length} × ${pack.printer.filament} in deinen Farben sind voreingestellt.`;
-    } catch (err) {
-      st.className = "status bad"; st.textContent = "Export fehlgeschlagen: " + err.message;
-      console.error(err);
-    } finally { btn.disabled = false; }
+  // Oeffentliche Seite: kein Modell-Download (3MF/STL/CSV). Export = Konfiguration als Datei.
+  function exportConfig() {
+    download(new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }), `HeBeRack_Konfiguration_${A.he}HE.json`);
+    const st = $("#export-status"); st.className = "status ok";
+    st.textContent = "Konfiguration gespeichert. Mit „Öffnen“ lässt sie sich wieder laden.";
   }
 
   function download(blob, name) {
@@ -1451,15 +1435,6 @@ void main() {
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-  }
-
-  function exportCsv() {
-    const lines = [["Anzahl", "Teil", "Farbe", "Datei"]];
-    for (const g of bomRows()) for (const [pid, q, fil] of g.list) lines.push([q, PARTS[pid].name, filName(fil), `druck/${PARTS[pid].folder}/${PARTS[pid].file}`]);
-    if (A.clips) lines.push([A.clips, PARTS.klipps.name, filName(A.clipFil), `druck/${PARTS.klipps.folder}/${PARTS.klipps.file}`]);
-    for (const [nm, q] of Object.entries(A.buy || {})) lines.push([q, nm, "", "Kaufteil"]);
-    const csv = lines.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
-    download(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), "HeBeRack_Teileliste.csv");
   }
 
   // ------------------------------------------------------------------ Gesamt
@@ -1520,11 +1495,9 @@ void main() {
   $("#btn-example").addEventListener("click", () => { snapshot(); state = example(); sel = null; changed(); });
   $("#btn-new").addEventListener("click", () => { snapshot(); state = blank(); sel = null; changed(); });
   $("#btn-undo").addEventListener("click", undo);
-  $("#btn-3mf").addEventListener("click", export3mf);
   $("#opt-small").addEventListener("change", render3d);
   document.querySelectorAll(".v3d-tools button[data-v]").forEach(b => b.addEventListener("click", () => v3d && v3d.view(b.dataset.v)));
-  $("#btn-csv").addEventListener("click", exportCsv);
-  $("#btn-save").addEventListener("click", () => download(new Blob([JSON.stringify(state, null, 1)], { type: "application/json" }), "HeBeRack_Konfiguration.json"));
+  $("#btn-export").addEventListener("click", exportConfig);
   $("#file-open").addEventListener("change", async e => {
     const f = e.target.files[0]; if (!f) return;
     try { const s = valid(JSON.parse(await f.text())); if (!s) throw 0; snapshot(); state = s; sel = null; changed(); toast("Konfiguration geladen."); }
