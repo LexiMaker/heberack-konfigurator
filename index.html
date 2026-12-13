@@ -1285,7 +1285,7 @@ void main() {
     const box = $("#tab-plates");
     const pack = C.packPlates(A.inst, { byColor: state.byColor, printer: state.printer });
     const pr = pack.printer, [BW, BD] = pr.bed;
-    box.innerHTML = `<label class="reserve"><input type="checkbox" id="opt-bycolor"${state.byColor ? " checked" : ""}> Platten nach Farbe trennen (kein Filamentwechsel pro Platte)</label><p class="note">${pack.plates.length} Platte${pack.plates.length === 1 ? "" : "n"} für den ${pr.name} (${BW} × ${BD} mm), Teile in Drucklage, ${C.GAP} mm Abstand. Bambu Studio übernimmt diese Aufteilung beim Öffnen der 3MF.</p>`;
+    box.innerHTML = `<label class="reserve"><input type="checkbox" id="opt-bycolor"${state.byColor ? " checked" : ""}> Platten nach Farbe trennen (kein Filamentwechsel pro Platte)</label><p class="note">${pack.plates.length} Platte${pack.plates.length === 1 ? "" : "n"} für den ${pr.name} (${BW} × ${BD} mm), Teile in Drucklage, ${C.GAP} mm Abstand.</p>`;
     if (pack.tooBig.length) box.insertAdjacentHTML("beforeend", `<div class="warn">Zu groß für den ${pr.name} (${BW} × ${BD} × ${pr.height} mm): ${[...new Set(pack.tooBig.map(t => PARTS[t.pid].name))].join(", ")}</div>`);
     pack.plates.forEach((pl, i) => {
       const card = document.createElement("div");
@@ -1461,7 +1461,7 @@ void main() {
     }
     sel.value = state.printer;
     const p = C.printer(state.printer);
-    $("#printer-info").textContent = p ? `Druckvolumen ${p.bed[0]} × ${p.bed[1]} × ${p.height} mm${p.nozzles > 1 ? ", 2 Düsen" : ""}${(p.exclude || []).length ? ", mit Sperrfläche vorne links" : ""}. Bestimmt Plattenaufteilung und Bambu-Profil im 3MF.` : "";
+    $("#printer-info").textContent = p ? `Druckvolumen ${p.bed[0]} × ${p.bed[1]} × ${p.height} mm${p.nozzles > 1 ? ", 2 Düsen" : ""}${(p.exclude || []).length ? ", mit Sperrfläche vorne links" : ""}. Bestimmt die Plattenaufteilung.` : "";
   }
 
   function render() {
