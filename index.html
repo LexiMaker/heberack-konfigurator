@@ -175,6 +175,15 @@ dialog.info a.btn { text-decoration: none; }
 a.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 dialog.info .note { margin-top: 14px; font-size: 12px; color: var(--muted); }
 
+/* Filamentkosten */
+.fil-cost { grid-column: 2 / 5; display: flex; gap: 6px; align-items: center; margin-top: -2px; font-size: 12.5px; color: var(--muted); }
+.fil-cost select, .fil-cost .price { font: inherit; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--ink); }
+.fil-cost .price { width: 78px; text-align: right; }
+.fil-cost label { display: flex; align-items: center; gap: 4px; }
+table.cost th { font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; padding: 2px 4px; }
+table.cost th:first-child { text-align: left; }
+table.cost tr.sum td { font-weight: 600; border-top: 1px solid var(--line); }
+
 .logo { background: url(data:image/png;base64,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) center / contain no-repeat; border-radius: 0; width: 26px; height: 26px; }
 </style>
 </head>
@@ -1039,6 +1048,11 @@ void main() {
 
   // ------------------------------------------------------------------ Zustand
   const DEF_FIL = [{ name: "Anthrazit", hex: "#3A3D42" }];
+  // Filamentkosten: Dichte je Material (g/cm³); Verbrauch gegenueber massivem Volumen (Standardprofil mit
+  // 2 Waenden + 15 % Infill: Testdruck 7 in Bambu Studio gesliced = 66 % des massiven Volumens)
+  const MATS = { PETG: 1.27, PLA: 1.24, "PLA-CF": 1.29, ABS: 1.04, ASA: 1.07, TPU: 1.21 };
+  const DEF_USE = 66;
+  const cleanPrice = v => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(x) && x > 0 && x < 10000 ? Math.round(x * 100) / 100 : null; };
   function example() {
     return {
       printer: C.DEFAULT_PRINTER, rack: 19, fill: true, reserve: 2, byColor: true,
@@ -1059,8 +1073,12 @@ void main() {
   function valid(s) {
     if (!s || !Array.isArray(s.rows)) return null;
     const fils = (Array.isArray(s.filaments) ? s.filaments : DEF_FIL).filter(f => f && /^#[0-9a-f]{6}$/i.test(f.hex)).slice(0, 16)
-      .map(f => ({ name: String(f.name || "Filament").slice(0, 40), hex: f.hex }));
-    if (!fils.length) fils.push({ ...DEF_FIL[0] });
+      .map(f => {
+        const o = { name: String(f.name || "Filament").slice(0, 40), hex: f.hex, mat: MATS[f.mat] ? f.mat : "PETG" };
+        const pr = cleanPrice(f.price); if (pr != null) o.price = pr;
+        return o;
+      });
+    if (!fils.length) fils.push({ ...DEF_FIL[0], mat: "PETG" });
     const ci = v => (v != null && v >= 0 && v < fils.length) ? v | 0 : null;
     const cd = {};
     for (const k of C.CATS) cd[k] = ci((s.colorDefaults || {})[k]) ?? 0;
@@ -1069,7 +1087,8 @@ void main() {
     const sb = s.box || {}, rng = (v, a, b, d) => (Number.isInteger(v) && v >= a && v <= b) ? v : d;
     const box = { nx: rng(sb.nx, 1, 4, 2), nz: rng(sb.nz, 1, 4, 1), u: rng(sb.u, 1, 3, 1), tpu: sb.tpu === true };
     applyRack(rack, box);               // canPlace prueft gegen die Spaltenzahl dieser Rackbreite
-    const out = { printer, rack, box, fill: s.fill !== false, reserve: Math.max(0, Math.min(99, s.reserve | 0)), byColor: s.byColor !== false, filaments: fils, colorDefaults: cd, rows: [] };
+    const out = { printer, rack, box, fill: s.fill !== false, reserve: Math.max(0, Math.min(99, s.reserve | 0)), byColor: s.byColor !== false, filaments: fils, colorDefaults: cd, rows: [],
+      use: Number.isFinite(s.use) && s.use >= 10 && s.use <= 100 ? Math.round(s.use) : DEF_USE };
     const srcRows = rack === "box" ? [0, 1, 2, 3].map(k => s.rows[k] || { items: [] }) : s.rows;
     srcRows.forEach((r, k) => {
       const u = rack === "box" ? box.u : [1, 2, 3].includes(r.u) ? r.u : 1;
@@ -1093,7 +1112,7 @@ void main() {
   function initial() {
     try { const m = location.hash.match(/c=([\w-]+)/); if (m) { const s = valid(dec64(m[1])); if (s) return s; } } catch (e) { }
     try { const s = valid(JSON.parse(localStorage.getItem(STORE) || localStorage.getItem(STORE_OLD))); if (s) return s; } catch (e) { }
-    return example();
+    return valid(example()) || example();
   }
 
   let state = initial();
@@ -1484,11 +1503,31 @@ void main() {
     if (buy.length) h += `<h3>Kaufteile</h3><table><tbody>` + buy.map(([nm, q]) => `<tr><td class="q">${q}×</td><td>${esc(nm)}</td></tr>`).join("") + `</tbody></table>`;
     const perFil = {};
     for (const i of A.inst) perFil[i.fil] = (perFil[i.fil] || 0) + PARTS[i.pid].vol;
-    h += `<h3>Material je Filament (massiv)</h3><table><tbody>` + Object.entries(perFil).sort((a, b) => a[0] - b[0])
-      .map(([f, v]) => `<tr><td>${sw(+f)}${esc(filName(+f))}</td><td class="q">${Math.round(v)}&nbsp;cm³</td></tr>`).join("") + `</tbody></table>`;
+    const cost = costs(perFil), eur = x => x.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+    h += `<h3>Material und Filamentkosten (Schätzung)</h3><table class="cost"><thead><tr><th>Filament</th><th>massiv</th><th>Verbrauch</th><th>Kosten</th></tr></thead><tbody>` +
+      cost.rows.map(r => `<tr><td>${sw(r.fil)}${esc(filName(r.fil))} <span class="note">${esc(r.mat)}</span></td><td class="q">${Math.round(r.vol)}&nbsp;cm³</td>` +
+        `<td class="q">${Math.round(r.g)}&nbsp;g</td><td class="q">${r.eur == null ? "–" : eur(r.eur)}</td></tr>`).join("") +
+      `<tr class="sum"><td>Summe</td><td></td><td class="q">${Math.round(cost.g)}&nbsp;g</td><td class="q">${cost.priced ? eur(cost.eur) + (cost.missing ? "*" : "") : "–"}</td></tr></tbody></table>` +
+      `<p class="note"><b>Nur eine Kostenschätzung:</b> Der echte Verbrauch hängt von Druckprofil, Infill und Fehldrucken ab – genaue Werte zeigt Bambu Studio nach dem Slicen. ` +
+      `Verbrauch = ${state.use}&nbsp;% des massiven Volumens × Dichte (Standardprofil, ohne Stütz- und Spülmaterial). ` +
+      (cost.missing ? (cost.priced ? "* Summe nur der Filamente mit Preis. " : "") + "Preis pro kg unter <b>Farben</b> eintragen." : "Preise und Verbrauch unter <b>Farben</b> ändern.") + `</p>`;
     h += `<p class="note">${n} Druckteile · ${A.he} HE · ca. ${Math.round(vol)} cm³ Material (massiv gerechnet, mit Infill weniger). Alle Teile liegen in der Drucklage (Front auf dem Bett, ohne Support).</p>`;
     box.innerHTML = h;
     $("#inp-reserve").addEventListener("change", e => { snapshot(); state.reserve = Math.max(0, Math.min(99, e.target.value | 0)); changed(); });
+  }
+
+  // Filamentkosten je Filament aus massivem Volumen (cm³)
+  function costs(perFil) {
+    const out = { rows: [], g: 0, eur: 0, priced: false, missing: false };
+    for (const [f, vol] of Object.entries(perFil).sort((a, b) => a[0] - b[0])) {
+      const fil = state.filaments[+f] || {}, mat = fil.mat || "PETG";
+      const g = vol * state.use / 100 * MATS[mat];
+      const eur = fil.price != null ? g / 1000 * fil.price : null;
+      out.rows.push({ fil: +f, mat, vol, g, eur });
+      out.g += g;
+      if (eur == null) out.missing = true; else { out.eur += eur; out.priced = true; }
+    }
+    return out;
   }
 
   // ------------------------------------------------------------------ Druckplatten
@@ -1541,9 +1580,13 @@ void main() {
     state.filaments.forEach((f, i) => {
       h += `<div class="fil-row" data-i="${i}"><span class="idx">${i + 1}</span><input type="color" value="${f.hex}" aria-label="Farbe Filament ${i + 1}">` +
         `<input type="text" value="${esc(f.name)}" aria-label="Name Filament ${i + 1}" maxlength="40">` +
-        `<button data-del title="Filament entfernen" aria-label="Filament ${i + 1} entfernen"${state.filaments.length < 2 ? " disabled" : ""}>✕</button></div>`;
+        `<button data-del title="Filament entfernen" aria-label="Filament ${i + 1} entfernen"${state.filaments.length < 2 ? " disabled" : ""}>✕</button>` +
+        `<span></span><span class="fil-cost"><select aria-label="Material Filament ${i + 1}">${Object.keys(MATS).map(m => `<option${m === f.mat ? " selected" : ""}>${m}</option>`).join("")}</select>` +
+        `<label><input type="text" inputmode="decimal" class="price" value="${f.price != null ? String(f.price).replace(".", ",") : ""}" placeholder="z. B. 19,99" aria-label="Preis Filament ${i + 1} in Euro pro kg"> €/kg</label></span></div>`;
     });
     h += `<button id="btn-addfil"${state.filaments.length >= 16 ? " disabled" : ""}>+ Filament</button>`;
+    h += `<h3>Kalkulation</h3><label class="reserve">Verbrauch gegenüber massiv <input type="number" id="inp-use" min="10" max="100" value="${state.use}"> %</label>` +
+      `<p class="note">Mit dem Bambu-Standardprofil (2 Wände, 15 % Infill) braucht ein Druck etwa ${DEF_USE} % des massiven Volumens. Mehr Wände oder Infill → höher. Die geschätzten Kosten stehen in der Teileliste – nur eine Kostenschätzung, genaue Werte zeigt Bambu Studio nach dem Slicen.</p>`;
     h += `<h3>Standardfarben</h3>`;
     const labels = { front: "Frontmodule und Blenden", ear: "Ohren", box: "Bühnenbox (Pfosten, Eckschrauben)", boxlid: "Bühnenbox Deckel/Boden/Fußkappen (z. B. TPU)", small: "Zubehör (Stößel, Stifte)", klipps: "Verbinder-Klipps" };
     for (const k of C.CATS) h += `<div class="def-row" data-k="${k}"><span>${labels[k]}</span>${filSelect(state.colorDefaults[k], false, "Standardfarbe " + labels[k])}</div>`;
@@ -1554,11 +1597,21 @@ void main() {
       r.querySelector("input[type=color]").addEventListener("change", e => { snapshot(); state.filaments[i].hex = e.target.value; changed(); });
       r.querySelector("input[type=text]").addEventListener("change", e => { snapshot(); state.filaments[i].name = e.target.value.trim().slice(0, 40) || `Filament ${i + 1}`; changed(); });
       r.querySelector("[data-del]").addEventListener("click", () => removeFilament(i));
+      r.querySelector(".fil-cost select").addEventListener("change", e => { snapshot(); state.filaments[i].mat = e.target.value; changed(); });
+      r.querySelector(".price").addEventListener("change", e => {
+        snapshot(); const pr = cleanPrice(e.target.value);
+        if (pr == null) delete state.filaments[i].price; else state.filaments[i].price = pr;
+        changed();
+      });
     });
+    $("#inp-use").addEventListener("change", e => { snapshot(); const v = +e.target.value; state.use = v >= 10 && v <= 100 ? Math.round(v) : DEF_USE; changed(); });
     $("#btn-addfil").addEventListener("click", () => {
       snapshot();
       const pal = ["#E5631E", "#F2F2F2", "#2E6FD8", "#2F9E44", "#D9A400", "#B03030", "#8A8F98"];
-      state.filaments.push({ name: `Filament ${state.filaments.length + 1}`, hex: pal[state.filaments.length % pal.length] });
+      const prev = state.filaments[state.filaments.length - 1] || {};
+      const nf = { name: `Filament ${state.filaments.length + 1}`, hex: pal[state.filaments.length % pal.length], mat: prev.mat || "PETG" };
+      if (prev.price != null) nf.price = prev.price;      // gleiches Material, gleicher Preis als Vorgabe
+      state.filaments.push(nf);
       changed();
     });
     box.querySelectorAll(".def-row").forEach(r => r.querySelector("select").addEventListener("change", e => { snapshot(); state.colorDefaults[r.dataset.k] = +e.target.value; changed(); }));
@@ -1717,6 +1770,12 @@ void main() {
     for (const g of bomRows()) for (const [pid, q, fil] of g.list) lines.push([q, PARTS[pid].name, filName(fil), `druck/${PARTS[pid].folder}/${PARTS[pid].file}`]);
     if (A.clips) lines.push([A.clips, PARTS.klipps.name, filName(A.clipFil), `druck/${PARTS.klipps.folder}/${PARTS.klipps.file}`]);
     for (const [nm, q] of Object.entries(A.buy || {})) lines.push([q, nm, "", "Kaufteil"]);
+    const perFil = {};
+    for (const i of A.inst) perFil[i.fil] = (perFil[i.fil] || 0) + PARTS[i.pid].vol;
+    const cost = costs(perFil), num = x => x.toFixed(2).replace(".", ",");
+    lines.push([], ["Kostenschätzung (genaue Werte nach dem Slicen in Bambu Studio)"], ["Filament", "Material", "Verbrauch g (geschätzt)", "Kosten EUR (geschätzt)"]);
+    for (const r of cost.rows) lines.push([filName(r.fil), r.mat, Math.round(r.g), r.eur == null ? "" : num(r.eur)]);
+    lines.push(["Summe", `${state.use} % von massiv`, Math.round(cost.g), cost.priced ? num(cost.eur) : ""]);
     const csv = lines.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\r\n");
     download(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }), "HeBeRack_Teileliste.csv");
   }
@@ -1828,8 +1887,8 @@ void main() {
   $("#opt-labels").addEventListener("change", render);
   $("#opt-grid").addEventListener("change", render);
   $("#btn-addrow").addEventListener("click", () => { snapshot(); state.rows.push({ u: 1, earL: true, earR: true, items: [] }); changed(); });
-  $("#btn-example").addEventListener("click", () => { snapshot(); state = example(); sel = null; changed(); });
-  $("#btn-new").addEventListener("click", () => { snapshot(); state = blank(); sel = null; changed(); });
+  $("#btn-example").addEventListener("click", () => { snapshot(); state = valid(example()); sel = null; changed(); });
+  $("#btn-new").addEventListener("click", () => { snapshot(); state = valid(blank()); sel = null; changed(); });
   $("#btn-undo").addEventListener("click", undo);
   $("#opt-small").addEventListener("change", render3d);
   $("#opt-noclips").addEventListener("change", render3d);
