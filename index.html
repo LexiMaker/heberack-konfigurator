@@ -86,7 +86,8 @@ h3 { font-size: 12px; color: var(--muted); margin: 14px 0 6px; font-weight: 600;
 .selinfo { margin-top: 12px; font-size: 13px; color: var(--muted); min-height: 2.6em; }
 .selinfo b { color: var(--ink); }
 
-.mod .plate { stroke: rgba(0,0,0,.6); stroke-width: .4; }
+.mod .plate { stroke: rgba(0,0,0,.6); stroke-width: .4; filter: url(#plateBevel); }
+svg.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 .mod:hover .plate { stroke: #fff; stroke-width: .7; }
 .mod.sel .plate { stroke: var(--accent); stroke-width: 1.4; }
 .mod.auto .plate { opacity: .75; }
@@ -202,6 +203,17 @@ table.cost tr.sum td { font-weight: 600; border-top: 1px solid var(--line); }
   </nav>
 </header>
 
+<!-- Frontansicht: Relief fuer die Blenden (Kanten und Lochraender hell/dunkel, auch bei schwarzem Filament sichtbar) -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="plateBevel" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="b"/>
+    <feDiffuseLighting in="b" surfaceScale="3" diffuseConstant="1" lighting-color="#fff" result="l">
+      <feDistantLight azimuth="225" elevation="45"/>
+    </feDiffuseLighting>
+    <feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="0" k2="1" k3="1.0" k4="-0.62" result="r"/>
+    <feComposite in="r" in2="SourceAlpha" operator="in"/>
+  </filter>
+</svg>
 <main class="layout">
   <aside class="palette" aria-label="Module">
     <h2>Module</h2>
