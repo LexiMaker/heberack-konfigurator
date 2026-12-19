@@ -57,6 +57,8 @@ h3 { font-size: 12px; color: var(--muted); margin: 14px 0 6px; font-weight: 600;
 .pal-group .pg-n { margin-left: auto; font-weight: 400; font-size: 11px; }
 .pal-group[open] > .pal-items { padding-bottom: 8px; }
 .pre-note { font-size: 12px; color: var(--muted); background: #FFF6E0; border: 1px solid #F0D9A0; border-radius: 6px; padding: 6px 8px; margin: 0 0 8px; line-height: 1.4; }
+.pal-search { width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 8px 10px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.pal-search:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .pal-opt { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 0 0 8px; cursor: pointer; }
 .pal-items { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .pal-item { flex-direction: column; align-items: stretch; padding: 6px; gap: 3px; text-align: left; min-height: 0; }
@@ -230,6 +232,8 @@ table.cost tr.sum td { font-weight: 600; border-top: 1px solid var(--line); }
     <h2>Module</h2>
     <p class="hint">Modul anklicken, dann im Rack auf das Feld oben links klicken. <kbd>Esc</kbd> beendet das Platzieren.</p>
     <p class="pre-note"><span class="pre">PRE</span> heißt <b>vorbereitet</b>: Das Modell ist fertig konstruiert, wurde aber noch nicht gedruckt und am echten Gerät getestet. Maße können noch abweichen – erst einen Teil probedrucken. Module ohne Markierung sind getestet.</p>
+    <input type="search" id="pal-search" class="pal-search" placeholder="Module suchen, z. B. Mac oder 2x1" aria-label="Module suchen" autocomplete="off" spellcheck="false">
+    <p id="pal-hits" class="note" role="status" hidden></p>
     <label class="pal-opt"><input type="checkbox" id="opt-hidepre"> PRE-Module ausblenden</label>
     <p class="bed-note" id="bed-note" role="status" hidden></p>
     <div id="palette"></div>
@@ -1401,18 +1405,39 @@ void main() {
   const HIDE_PRE_KEY = "heberack-pre-aus";
   let hidePre = false;
   try { hidePre = localStorage.getItem(HIDE_PRE_KEY) === "1"; } catch (e) {}
+  // Suche: alle Woerter muessen vorkommen, zuerst in Name, Kategorie, Groesse und Stichwoertern, sonst in der Beschreibung
+  let query = "";
+  const KEYWORDS = [[/^t7/, "ssd festplatte laufwerk"], [/^ssd25/, "ssd hdd festplatte"], [/^hdd35/, "hdd laufwerk"], [/^(mac_m2|m4)/, "apple computer"], [/^ipad/, "apple tablet display"],
+    [/^uap/, "access point wlan wifi netzwerk"], [/^(flexmini|usw|us8|gs108)/, "switch lan"], [/^ucg/, "router gateway lan"], [/^pi\d/, "raspi rpi"], [/^(touch7|hp4sq)/, "display bildschirm raspberry pi"],
+    [/^(d_|dose|dgeh)/, "xlr neutrik buchse"], [/^dgeh/, "gehäuse box 230 v"], [/^dose/, "230 v steckdose strom gehäuse box"], [/^ks_/, "netzwerk lan rj45"], [/^kabel/, "bürste brush tpu"], [/^vent/, "lüftung luft"], [/^tray/, "wanne ablage"], [/^schub/, "gridfinity fach"]];
+  const norm = s => String(s).toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/×/g, "x").replace(/(\d)\s*x\s*(?=\d)/g, "$1x").replace(/(\d)\s+(?=(he|b|v)\b)/g, "$1").replace(/(\d),(?=\d)/g, "$1.");
+  function searchMods(list) {
+    const words = norm(query).split(/\s+/).filter(Boolean);
+    if (!words.length) return list;
+    const has = text => { const t = norm(text); return words.every(w => t.includes(w)); };
+    const hit = list.filter(m => has([m.name, m.group, `${m.u} HE ${m.b} B ${m.u}x${m.b}`, ...KEYWORDS.filter(k => k[0].test(m.id)).map(k => k[1])].join(" ")));
+    return hit.length ? hit : list.filter(m => has(`${m.name} ${m.desc}`));
+  }
   function renderPalette() {
-    const box = $("#palette");
+    const box = $("#palette"), searching = !!query.trim();
     box.innerHTML = "";
     const groups = {};
-    D_modules().filter(m => !(hidePre && m.pre)).forEach(m => (groups[m.group] = groups[m.group] || []).push(m));
+    const found = searchMods(D_modules().filter(m => !(hidePre && m.pre)));
+    const info = $("#pal-hits");
+    info.hidden = !searching;
+    if (searching) {
+      const pre = hidePre && !found.length ? searchMods(D_modules()).length : 0;
+      info.textContent = found.length ? `${found.length} Modul${found.length > 1 ? "e" : ""} gefunden` : pre ? `Nur ${pre} ausgeblendete${pre > 1 ? "" : "s"} PRE-Modul${pre > 1 ? "e" : ""} gefunden.` : "Kein Modul gefunden. Fehlt dein Gerät, kannst du oben ein Teil dafür anfragen.";
+    }
+    found.forEach(m => (groups[m.group] = groups[m.group] || []).push(m));
     for (const [g, list] of Object.entries(groups)) {
       const sec = document.createElement("details");
       sec.className = "pal-group";
-      sec.open = !palClosed.has(g);
+      sec.open = searching || !palClosed.has(g);      // Treffer immer zeigen, ohne den gemerkten Zustand zu aendern
       const nPre = list.filter(m => m.pre).length;
       sec.innerHTML = `<summary><span class="pg-name">${g}</span><span class="pg-n">${list.length}${nPre ? ` · ${nPre} PRE` : ""}</span></summary>`;
       sec.addEventListener("toggle", () => {
+        if (searching) return;
         sec.open ? palClosed.delete(g) : palClosed.add(g);
         try { localStorage.setItem(PAL_KEY, JSON.stringify([...palClosed])); } catch (e) {}
       });
@@ -2270,6 +2295,17 @@ void main() {
   $("#opt-labels").addEventListener("change", render);
   $("#opt-grid").addEventListener("change", render);
   $("#opt-hidepre").checked = hidePre;
+  $("#pal-search").value = "";
+  const search = () => {
+    query = $("#pal-search").value;
+    renderPalette(); markBed();
+    document.querySelectorAll(".pal-item").forEach(b => { const on = b.dataset.mod === tool; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  };
+  $("#pal-search").addEventListener("input", search);
+  $("#pal-search").addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.preventDefault(); e.target.value = ""; search(); }
+    else if (e.key === "Enter") { const b = query.trim() && document.querySelector(".pal-item"); if (b) { tool = b.dataset.mod; sel = null; e.target.blur(); render(); } }
+  });
   $("#opt-hidepre").addEventListener("change", e => {
     hidePre = e.target.checked;
     try { localStorage.setItem(HIDE_PRE_KEY, hidePre ? "1" : "0"); } catch (err) {}
