@@ -328,7 +328,7 @@ table.cost tr.sum td { font-weight: 600; border-top: 1px solid var(--line); }
   <section class="rack-area" aria-label="Rack">
     <div id="bed-banner" class="bed-banner" role="status" hidden></div>
     <div class="rack-tools">
-      <label><input type="checkbox" id="opt-fill" checked> Leere Felder mit Blindblenden füllen</label>
+      <label><input type="checkbox" id="opt-fill"> Leere Felder mit Blindblenden füllen</label>
       <label><input type="checkbox" id="opt-labels" checked> Namen anzeigen</label>
       <label><input type="checkbox" id="opt-grid" checked> Raster</label>
       <span id="rack-stats" class="stats"></span>
@@ -449,7 +449,7 @@ table.cost tr.sum td { font-weight: 600; border-top: 1px solid var(--line); }
 // Kurz halten (ein Stichpunkt = eine Zeile). "Text|Suchwort" macht daraus einen Link, der die Modulliste danach filtert.
 window.HEBERACK.news = [
   { d: "2026-12-20", f: ["Inspektor: alle Einstellungen eines Elements an einem Ort", "Beschriftungen mit 5 Schriftarten und eigenen Farben", "D-Buchsen einzeln beschriften",
-      "Nur einzelne Teile oder Namensschilder drucken", "Druckplatten für AMS und zwei Düsen aufteilen", "Farbe für Schubladen wählbar", "Hinweis bei Teilen, die nicht aufs Druckbett passen", "„Was gibt’s Neues“ mit allen Änderungen"],
+      "Nur einzelne Teile oder Namensschilder drucken", "Druckplatten für AMS und zwei Düsen aufteilen", "Farbe für Schubladen wählbar", "Leere Felder bleiben leer, Blindblenden nur auf Wunsch", "Ohren als Paar ein- und ausblenden", "Hinweis bei Teilen, die nicht aufs Druckbett passen", "„Was gibt’s Neues“ mit allen Änderungen"],
     m: ["Schubladen: Griff und Schiene verbessert|Schublade", "Festplattenrahmen mit TPU-Dämpfung|gedämpft", "Alle Ohren freigegeben"] },
   { d: "2026-12-19", f: ["Module durchsuchen", "PRE-Module ausblenden", "Reihen mit 4, 5 und 6 HE", "Lange Teile diagonal aufs Druckbett", "Schubladen in der 3D-Ansicht öffnen", "Kategorien „Netzwerk“ und „PC“"],
     m: ["Mac mini M4 freigegeben|Mac mini M4", "Samsung T7 freigegeben|T7", "Schubladen im Gridfinity-Raster|Schublade", "iPad 6. Generation|iPad", "Festplatten 3,5″ und 2,5″|Festplatte", "UniFi US-8-60W|US-8-60W", "UniFi AP AC Lite und Pro|Access Point",
@@ -681,9 +681,6 @@ window.HEBERACK.news = [
     const rows = state.rows.map((row, ri) => {
       const fill = state.fill ? autoFill(row) : [];
       const pieces = row.items.map(it => ({ ...it })).concat(fill);
-      let empty = 0;
-      if (!state.fill) occupancy(row).forEach(r => r.forEach(v => { if (v === -1) empty++; }));
-      if (empty) warnings.push({ row: ri, text: `Reihe ${ri + 1}: ${empty} leere${empty === 1 ? "s" : ""} Feld${empty === 1 ? "" : "er"} ohne Blende.` });
       for (const p of pieces) {
         const m = MODS[p.mod];
         p.fil = filOf(state, m.part, p.color);
@@ -1473,18 +1470,18 @@ void main() {
   const cleanPrice = v => { const x = parseFloat(String(v ?? "").replace(",", ".")); return isFinite(x) && x > 0 && x < 10000 ? Math.round(x * 100) / 100 : null; };
   function example() {
     return {
-      printer: C.DEFAULT_PRINTER, rack: 19, fill: true, reserve: 2, feed: "spool", split: "fil",
+      printer: C.DEFAULT_PRINTER, rack: 19, fill: false, reserve: 2, feed: "spool", split: "fil",
       filaments: [{ name: "Anthrazit", hex: "#3A3D42" }, { name: "Schwarz", hex: "#1C1C1E" }, { name: "Orange", hex: "#E5631E" }],
       colorDefaults: { front: 0, ear: 1, small: 2, klipps: 2 },
       rows: [
-        { u: 1, earL: true, earR: true, items: [{ mod: "ks_1x3", x: 0, y: 0 }, { mod: "d_1x3", x: 3, y: 0 }] },
-        { u: 2, earL: true, earR: true, items: [{ mod: "m4", x: 0, y: 0, color: 1 }, { mod: "d_2x3", x: 3, y: 0 }] },
-        { u: 1, earL: true, earR: true, items: [{ mod: "d_1x2", x: 0, y: 0 }, { mod: "ks_1x2", x: 2, y: 0 }, { mod: "d_1x1", x: 4, y: 0 }] },
+        { u: 1, earL: true, earR: true, items: [{ mod: "ks_1x3", x: 0, y: 0 }, { mod: "d_1x3", x: 3, y: 0 }, { mod: "blind_1x3", x: 6, y: 0 }] },
+        { u: 2, earL: true, earR: true, items: [{ mod: "m4", x: 0, y: 0, color: 1 }, { mod: "d_2x3", x: 3, y: 0 }, { mod: "blind_2x3", x: 6, y: 0 }] },
+        { u: 1, earL: true, earR: true, items: [{ mod: "d_1x2", x: 0, y: 0 }, { mod: "ks_1x2", x: 2, y: 0 }, { mod: "d_1x1", x: 4, y: 0 }, { mod: "blind_1x4", x: 5, y: 0 }] },
       ]
     };
   }
   function blank() {
-    return { printer: C.DEFAULT_PRINTER, rack: 19, fill: true, reserve: 2, feed: "spool", split: "fil", filaments: DEF_FIL.map(f => ({ ...f })), colorDefaults: { front: 0, ear: 0, small: 0, klipps: 0 },
+    return { printer: C.DEFAULT_PRINTER, rack: 19, fill: false, reserve: 2, feed: "spool", split: "fil", filaments: DEF_FIL.map(f => ({ ...f })), colorDefaults: { front: 0, ear: 0, small: 0, klipps: 0 },
       rows: [{ u: 1, earL: true, earR: true, items: [] }] };
   }
 
@@ -1563,14 +1560,15 @@ void main() {
     const sb = s.box || {}, rng = (v, a, b, d) => (Number.isInteger(v) && v >= a && v <= b) ? v : d;
     const box = { nx: rng(sb.nx, 1, 4, 2), nz: rng(sb.nz, 1, 4, 1), u: rng(sb.u, 1, 3, 1), tpu: sb.tpu === true };
     applyRack(rack, box);               // canPlace prueft gegen die Spaltenzahl dieser Rackbreite
-    const out = { printer, rack, box, fill: s.fill !== false, reserve: Math.max(0, Math.min(99, s.reserve | 0)), ...feedOf(s, printer), filaments: fils, colorDefaults: cd, rows: [],
+    const out = { printer, rack, box, fill: s.fill === true, reserve: Math.max(0, Math.min(99, s.reserve | 0)), ...feedOf(s, printer), filaments: fils, colorDefaults: cd, rows: [],
       use: Number.isFinite(s.use) && s.use >= 10 && s.use <= 100 ? Math.round(s.use) : DEF_USE };
     if (FONTS[s.font] && s.font !== "k") out.font = s.font;
     const srcRows = rack === "box" ? [0, 1, 2, 3].map(k => s.rows[k] || { items: [] }) : s.rows;
     srcRows.forEach((r, k) => {
       const u = rack === "box" ? box.u : Number.isInteger(r.u) && r.u >= 1 && r.u <= C.MAX_U ? r.u : 1;
+      const ears = r.earL !== false || r.earR !== false;       // Ohren gibt es nur als Paar (alte Staende: auch einzeln)
       const row = rack === "box" ? { u, b: k % 2 ? box.nz : box.nx, earL: false, earR: false, items: [] }
-        : { u, earL: r.earL !== false, earR: r.earR !== false, items: [] };
+        : { u, earL: ears, earR: ears, items: [] };
       const nm = typeof r.name === "string" ? r.name.trim().slice(0, 40) : "";
       if (nm) row.name = nm;
       for (const it of joinIpad(Array.isArray(r.items) ? r.items : [])) if (MODS[it.mod] && C.canPlace(row, it.mod, it.x | 0, it.y | 0)) {
@@ -1596,7 +1594,10 @@ void main() {
 
   function initial() {
     try { const m = location.hash.match(/c=([\w-]+)/); if (m) { const s = valid(dec64(m[1])); if (s) return s; } } catch (e) { }
-    try { const s = valid(JSON.parse(localStorage.getItem(STORE) || localStorage.getItem(STORE_OLD))); if (s) return s; } catch (e) { }
+    try { const s = valid(JSON.parse(localStorage.getItem(STORE) || localStorage.getItem(STORE_OLD)));
+      // Blindblenden fuellen war frueher voreingestellt: im gespeicherten Rack einmal ausschalten (Links und Dateien bleiben, wie sie sind)
+      if (s && !localStorage.getItem("heberack-fuellen-aus")) { s.fill = false; localStorage.setItem("heberack-fuellen-aus", "1"); }
+      if (s) return s; } catch (e) { }
     return valid(example()) || example();
   }
 
@@ -2079,7 +2080,7 @@ void main() {
         <div class="line"><button data-act="clear" title="Leeren" aria-label="${L} leeren">⌫</button></div>`
         : `<input class="rt" type="text" maxlength="40" value="${escH(row.name || "")}" placeholder="Reihe ${ri + 1}" title="Name der Reihe (z. B. Netzwerk, Audio)" aria-label="Name von Reihe ${ri + 1}">
         <div class="line"><select aria-label="Höhe ${L}">${Array.from({ length: C.MAX_U }, (_, i) => i + 1).map(u => `<option value="${u}"${u === row.u ? " selected" : ""}>${u} HE</option>`).join("")}</select></div>
-        <div class="line"><label><input type="checkbox" data-ear="L"${row.earL ? " checked" : ""}>Ohr L</label><label><input type="checkbox" data-ear="R"${row.earR ? " checked" : ""}>Ohr R</label></div>
+        <div class="line"><label title="Beide Ohren dieser Reihe ein- oder ausblenden. Die Rackbreite bleibt gleich."><input type="checkbox" data-ears${row.earL ? " checked" : ""}>Ohren</label></div>
         <div class="line"><button data-act="up" title="Nach oben" aria-label="${L} nach oben">↑</button><button data-act="down" title="Nach unten" aria-label="${L} nach unten">↓</button><button data-act="dup" title="Duplizieren" aria-label="${L} duplizieren">⧉</button><button data-act="clear" title="Leeren" aria-label="${L} leeren">⌫</button><button data-act="del" title="Löschen" aria-label="${L} löschen">✕</button></div>`;
       const nameIn = ctl.querySelector("input.rt");
       nameIn.addEventListener("change", () => {
@@ -2089,9 +2090,8 @@ void main() {
       });
       nameIn.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === "Escape") { if (e.key === "Escape") nameIn.value = row.name || ""; nameIn.blur(); } });
       if (!BOX()) ctl.querySelector("select").addEventListener("change", e => setRowU(ri, +e.target.value));
-      ctl.querySelectorAll("input[data-ear]").forEach(cb => cb.addEventListener("change", () => {
-        snapshot(); row["ear" + cb.dataset.ear] = cb.checked; changed();
-      }));
+      const ears = ctl.querySelector("input[data-ears]");
+      if (ears) ears.addEventListener("change", () => { snapshot(); row.earL = row.earR = ears.checked; changed(); });
       ctl.querySelectorAll("button[data-act]").forEach(b => b.addEventListener("click", () => rowAction(ri, b.dataset.act)));
       wrap.appendChild(ctl);
       wrap.appendChild(rowSvg(row, ri, A.rows[ri]));
@@ -2709,9 +2709,7 @@ void main() {
       rowObjs.push(objs.slice(n0));
     });
     if (BOX()) return sceneBox(rowObjs);
-    // Rackschienen hinter den Ohren
-    const H = totalHE * PITCH_, rw = 15.9;
-    for (const x of [0, TOTAL_W - rw]) objs.push({ box: true, m: new Float32Array([rw, 0, 0, 0, 0, H + 20, 0, 0, 0, 0, -2.5, 0, x, -10, -P.PLATE_T - 3.2, 1]), color: "#6b7078" });
+    const H = totalHE * PITCH_;
     return { objs, bounds: [0, -10, -160, TOTAL_W, H + 10, 0] };
   }
 
@@ -3103,7 +3101,7 @@ void main() {
     renderSel();
     $("#btn-undo").disabled = !hist.length;
     const nItems = state.rows.reduce((s, r) => s + r.items.length, 0);
-    $("#rack-stats").textContent = BOX() ? `Bühnenbox ${state.box.nx} × ${state.box.nz} B, ${state.box.u} HE · ${nItems} Module gesetzt · ${A.clips} Klipps · 8 Eckschrauben` : `${state.rows.length} Reihe${state.rows.length === 1 ? "" : "n"} · ${A.he} HE · ${nItems} Module gesetzt · ${A.clips} Klipps`;
+    $("#rack-stats").textContent = BOX() ? `Bühnenbox ${state.box.nx} × ${state.box.nz} B, ${state.box.u} HE · ${nItems} Modul${nItems === 1 ? "" : "e"} gesetzt · ${A.clips} Klipps · 8 Eckschrauben` : `${state.rows.length} Reihe${state.rows.length === 1 ? "" : "n"} · ${A.he} HE · ${nItems} Modul${nItems === 1 ? "" : "e"} gesetzt · ${A.clips} Klipps`;
   }
 
   // ------------------------------------------------------------------ Verdrahtung
